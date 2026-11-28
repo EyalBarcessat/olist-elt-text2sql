@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "Text-Operations-and-Customer-Health",
+  "position": {
+    "x": 21.271169149153216,
+    "y": 9.9883808095952027,
+    "z": 13000,
+    "height": 76.355622188905542,
+    "width": 614.9542270284976,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Operations & Customer Health",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "33pt",
+                      "color": "#153a63"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_header"
+}

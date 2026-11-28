@@ -1,0 +1,99 @@
+table FACT_SALES
+	lineageTag: 17217c27-0f94-430d-8c31-7bd5fbedc224
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: e177c2d5-7795-4a9e-a570-66dc1a136f9a
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_KEY
+		dataType: string
+		lineageTag: f2deac3b-ac70-43ed-a63d-d73613992eb9
+		summarizeBy: none
+		sourceColumn: CUSTOMER_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_ID
+		dataType: string
+		lineageTag: 01aab1d0-f4f8-4998-90b7-bc620063abde
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SELLER_ID
+		dataType: string
+		lineageTag: 0f409af4-e539-44a1-9f62-ba91d879132b
+		summarizeBy: none
+		sourceColumn: SELLER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_FLAG_KEY
+		dataType: string
+		lineageTag: c306bdf1-6963-4e82-896b-908ef9728385
+		summarizeBy: none
+		sourceColumn: ORDER_FLAG_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PURCHASED_DATE_KEY
+		dataType: double
+		lineageTag: 97be714d-5e26-42a7-a28f-c1b051531a67
+		summarizeBy: none
+		sourceColumn: PURCHASED_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PRICE
+		dataType: double
+		lineageTag: f25e9639-704b-4f50-b692-326081ddb2c0
+		summarizeBy: sum
+		sourceColumn: PRICE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FREIGHT_VALUE
+		dataType: double
+		lineageTag: 2b080ddd-9cac-469f-9f81-e02ec0431d79
+		summarizeBy: sum
+		sourceColumn: FREIGHT_VALUE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FACT_SALES = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("ez26586.eu-central-2.aws.snowflakecomputing.com","OLIST_WH",[Implementation="2.0"]),
+				    OLIST_DB_Database = Source{[Name="OLIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = OLIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    FACT_SALES_Table = GOLD_Schema{[Name="FACT_SALES",Kind="Table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        FACT_SALES_Table,
+				        {
+				            "ORDER_ID",
+				            "CUSTOMER_KEY",
+				            "PRODUCT_ID",
+				            "SELLER_ID",
+				            "ORDER_FLAG_KEY",
+				            "PURCHASED_DATE_KEY",
+				            "PRICE",
+				            "FREIGHT_VALUE"
+				        }
+				    )
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

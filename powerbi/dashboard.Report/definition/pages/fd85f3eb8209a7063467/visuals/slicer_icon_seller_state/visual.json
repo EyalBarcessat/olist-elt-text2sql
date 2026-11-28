@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "Icon-Seller-State",
+  "position": {
+    "x": 21.33333333333303,
+    "y": 3.5555555555555571,
+    "z": 7000,
+    "height": 58.666666666666664,
+    "width": 487.11111111111109,
+    "tabOrder": 32000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontFamily": "Segoe MDL2 Assets",
+                      "fontSize": "20.9pt",
+                      "color": "#000000"
+                    }
+                  },
+                  {
+                    "value": " Seller state",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "18.7pt",
+                      "color": "#000000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_slicer_seller_state"
+}

@@ -1,0 +1,13 @@
+olist_project:
+  outputs:
+    dev:
+      type: snowflake
+      account: "xy12345.eu-west-1"
+      user: "OLIST_PIPELINE_USER"
+      password: "replace_with_your_password"
+      role: OLIST_PIPELINE_ROLE
+      warehouse: OLIST_WH
+      database: OLIST_DB
+      schema: SILVER
+      threads: 1
+  target: dev

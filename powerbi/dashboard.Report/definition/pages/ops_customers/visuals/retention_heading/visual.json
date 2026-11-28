@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "Text-Customer-Retention",
+  "position": {
+    "x": 12.568888888888775,
+    "y": 4.7249382716048176,
+    "z": 1000,
+    "height": 72.888888888888886,
+    "width": 1633.7777777777778,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "CUSTOMER RETENTION",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "18.5pt",
+                      "color": "#ffffff"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Repeat purchase behavior",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "21.1pt",
+                      "color": "#a0d1ff"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_customer_retention"
+}

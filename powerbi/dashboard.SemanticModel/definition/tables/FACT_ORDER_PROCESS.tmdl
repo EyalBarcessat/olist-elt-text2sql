@@ -1,0 +1,137 @@
+table FACT_ORDER_PROCESS
+	lineageTag: cf15947d-7f39-46c1-af6a-4f3f4bde6c06
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: c5a608aa-7b42-46df-9611-4641f598f6c8
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_KEY
+		dataType: string
+		lineageTag: 778125c7-bae4-4597-8525-8429ded2bfab
+		summarizeBy: none
+		sourceColumn: CUSTOMER_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_FLAG_KEY
+		dataType: string
+		lineageTag: e54e2731-d77b-48e4-801d-4ed1ae932e02
+		summarizeBy: none
+		sourceColumn: ORDER_FLAG_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column DELIVERY_DAYS
+		dataType: double
+		lineageTag: 1a27cec0-3234-4af9-8743-f9e3f6207da5
+		summarizeBy: sum
+		sourceColumn: DELIVERY_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REVIEW_SCORE
+		dataType: double
+		lineageTag: debe3b55-6c65-4451-8e41-ea6cce9457f2
+		summarizeBy: sum
+		sourceColumn: REVIEW_SCORE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PURCHASED_DATE_KEY
+		dataType: double
+		lineageTag: 5db0c43e-c0d8-4602-9285-4af183ea23ad
+		summarizeBy: none
+		sourceColumn: PURCHASED_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DELIVERED_CUSTOMER_DATE_KEY
+		dataType: double
+		lineageTag: ed6ab41d-fdee-4803-940b-e59ad53c7206
+		summarizeBy: sum
+		sourceColumn: DELIVERED_CUSTOMER_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REVIEW_CREATED_DATE_KEY
+		dataType: double
+		lineageTag: 30c85bbd-bed3-4293-a720-b243f32c013a
+		summarizeBy: sum
+		sourceColumn: REVIEW_CREATED_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DELIVERY_DAYS_BIN =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(FACT_ORDER_PROCESS[DELIVERY_DAYS]), "Unknown",
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 3, "0-3 Days",
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 7, "4-7 Days",
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 14, "8-14 Days",
+			    "15+ Days"
+			)
+		lineageTag: d568bfd5-e72d-4cf2-ba25-dca164677144
+		summarizeBy: none
+		sortByColumn: DELIVERY_DAYS_BIN_SORT
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column DELIVERY_DAYS_BIN_SORT =
+			
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(FACT_ORDER_PROCESS[DELIVERY_DAYS]), 5,
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 3, 1,
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 7, 2,
+			    FACT_ORDER_PROCESS[DELIVERY_DAYS] <= 14, 3,
+			    4
+			)
+		formatString: 0
+		lineageTag: 41a278c5-54f2-44cb-b422-29d2fa1788b6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_ORDER_PROCESS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("ez26586.eu-central-2.aws.snowflakecomputing.com","OLIST_WH",[Implementation="2.0"]),
+				    OLIST_DB_Database = Source{[Name="OLIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = OLIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    FACT_ORDER_PROCESS_Table = GOLD_Schema{[Name="FACT_ORDER_PROCESS",Kind="Table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        FACT_ORDER_PROCESS_Table,
+				        {
+				            "ORDER_ID",
+				            "CUSTOMER_KEY",
+				            "ORDER_FLAG_KEY",
+				            "DELIVERY_DAYS",
+				            "REVIEW_SCORE",
+				            "PURCHASED_DATE_KEY",
+				            "DELIVERED_CUSTOMER_DATE_KEY",
+				            "REVIEW_CREATED_DATE_KEY"
+				        }
+				    )
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,62 @@
+table DIM_DATE
+	lineageTag: 799dcef0-f10f-4b3f-a659-9de6b3c19d30
+
+	column DATE_KEY
+		dataType: double
+		lineageTag: c42badf4-d1d0-4084-92e0-ae94a78364cd
+		summarizeBy: none
+		sourceColumn: DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CALENDAR_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 35a52405-8b0d-45d2-9dab-3bef89a207ab
+		summarizeBy: none
+		sourceColumn: CALENDAR_DATE
+
+		variation Variation
+			isDefault
+			relationship: 8905d892-1e84-44c2-acba-8626844c4048
+			defaultHierarchy: LocalDateTable_21edb36e-a990-4666-8217-24b41c1ba1b7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column YEAR_QUARTER
+		dataType: string
+		lineageTag: 83aba71c-d303-490f-8514-db86c859f7a1
+		summarizeBy: none
+		sourceColumn: YEAR_QUARTER
+
+		annotation SummarizationSetBy = Automatic
+
+	column YEAR_MONTH
+		dataType: string
+		lineageTag: e1e02e6f-9b5e-4199-8fcd-d49040a26706
+		summarizeBy: none
+		sourceColumn: YEAR_MONTH
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_DATE = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("ez26586.eu-central-2.aws.snowflakecomputing.com","OLIST_WH",[Implementation="2.0"]),
+				    OLIST_DB_Database = Source{[Name="OLIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = OLIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_DATE_Table = GOLD_Schema{[Name="DIM_DATE",Kind="Table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        DIM_DATE_Table,
+				        {"DATE_KEY", "CALENDAR_DATE", "YEAR_QUARTER", "YEAR_MONTH"}
+				    )
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

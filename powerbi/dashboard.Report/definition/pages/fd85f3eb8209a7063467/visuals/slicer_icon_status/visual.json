@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "Icon-Order-Status",
+  "position": {
+    "x": 23.111111111111086,
+    "y": 3.5555555555555571,
+    "z": 9000,
+    "height": 44.444444444444443,
+    "width": 487.11111111111109,
+    "tabOrder": 30000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontFamily": "Segoe MDL2 Assets",
+                      "fontSize": "20.9pt",
+                      "color": "#000000"
+                    }
+                  },
+                  {
+                    "value": " Order status",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "18.7pt",
+                      "color": "#000000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_slicer_order_status"
+}

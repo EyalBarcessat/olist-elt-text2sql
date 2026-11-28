@@ -1,0 +1,32 @@
+/// Olist executive and operations semantic model built on order-, item-, and payment-grain Gold facts.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DIM_CUSTOMERS","DIM_DATE","DIM_ORDER_FLAGS","DIM_PRODUCTS","DIM_SELLERS","FACT_PAYMENTS","FACT_SALES","FACT_ORDER_PROCESS","LAST_REFRESH"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table DateTableTemplate_654d2e5b-2756-4346-883a-97886adb5ab0
+ref table DIM_REPEAT_FREQUENCY
+ref table _Measures
+ref table DIM_CUSTOMERS
+ref table DIM_DATE
+ref table LocalDateTable_21edb36e-a990-4666-8217-24b41c1ba1b7
+ref table DIM_ORDER_FLAGS
+ref table DIM_PRODUCTS
+ref table DIM_SELLERS
+ref table FACT_PAYMENTS
+ref table FACT_SALES
+ref table FACT_ORDER_PROCESS
+ref table LAST_REFRESH
+
+ref cultureInfo en-US
+

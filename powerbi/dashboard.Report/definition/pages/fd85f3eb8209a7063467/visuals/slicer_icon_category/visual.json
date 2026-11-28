@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "Icon-Category",
+  "position": {
+    "x": 21.33333333333303,
+    "y": 3.5555555555555571,
+    "z": 12000,
+    "height": 44.444444444444443,
+    "width": 488.88888888888891,
+    "tabOrder": 31000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontFamily": "Segoe MDL2 Assets",
+                      "fontSize": "20.9pt",
+                      "color": "#000000"
+                    }
+                  },
+                  {
+                    "value": " Category",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "18.7pt",
+                      "color": "#000000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_slicer_category"
+}

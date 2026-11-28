@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "group_slicer_purchase_date",
+  "position": {
+    "x": 280.88888888888891,
+    "y": 104.88888888888889,
+    "z": 23000,
+    "height": 122.66666666666669,
+    "width": 531.55555555555554,
+    "tabOrder": 19000
+  },
+  "visualGroup": {
+    "displayName": "Group-Slicer-Purchase-Date",
+    "groupMode": "ScaleMode"
+  }
+}

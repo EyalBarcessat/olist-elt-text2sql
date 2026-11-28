@@ -1,0 +1,150 @@
+version: 2
+
+sources:
+  - name: olist_bronze
+    database: OLIST_DB
+    schema: BRONZE
+
+    tables:
+
+      - name: CUSTOMERS
+        columns:
+          - name: customer_id
+            data_tests:
+              - not_null
+              - unique
+
+          - name: customer_unique_id
+            data_tests:
+              - not_null
+
+      - name: GEOLOCATION
+        columns:
+          - name: geolocation_zip_code_prefix
+            data_tests:
+              - not_null
+
+      - name: PRODUCTS
+        columns:
+          - name: product_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: SELLERS
+        columns:
+          - name: seller_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: CATEGORY_TRANSLATION
+        columns:
+          - name: product_category_name
+            data_tests:
+              - not_null
+              - unique
+
+          - name: product_category_name_english
+            data_tests:
+              - not_null
+
+      - name: ORDERS
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+              - unique
+
+          - name: customer_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'CUSTOMERS')
+                    field: customer_id
+
+          - name: order_status
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values:
+                      - created
+                      - approved
+                      - invoiced
+                      - processing
+                      - shipped
+                      - delivered
+                      - unavailable
+                      - canceled
+
+      - name: ORDER_ITEMS
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'ORDERS')
+                    field: order_id
+
+          - name: product_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'PRODUCTS')
+                    field: product_id
+
+          - name: seller_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'SELLERS')
+                    field: seller_id
+
+          - name: order_item_id
+            data_tests:
+              - not_null
+
+      - name: ORDER_PAYMENTS
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'ORDERS')
+                    field: order_id
+
+          - name: payment_type
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values:
+                      - credit_card
+                      - boleto
+                      - voucher
+                      - debit_card
+                      - not_defined
+
+      - name: ORDER_REVIEWS
+        columns:
+          - name: review_id
+            data_tests:
+              - not_null
+
+          - name: order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist_bronze', 'ORDERS')
+                    field: order_id
+
+          - name: review_score
+            data_tests:
+              - not_null

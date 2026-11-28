@@ -1,0 +1,72 @@
+version: 2
+
+models:
+
+  - name: int_geolocation
+    columns:
+      - name: zip_code_prefix
+        data_tests:
+          - not_null
+          - unique
+
+      - name: latitude
+      - name: longitude
+      - name: city
+      - name: state
+
+  - name: int_products
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: category
+      - name: product_photos_qty
+      - name: product_weight_kg
+      - name: product_weight_category
+      - name: product_length_cm
+      - name: product_height_cm
+      - name: product_width_cm
+
+  - name: int_order_reviews
+    columns:
+      - name: review_id
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: review_score
+      - name: review_comment_title
+      - name: review_comment_message
+      - name: review_created_at
+      - name: review_answered_at
+
+  - name: int_order_delivery
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: delivery_days
+      - name: is_late
+      - name: days_late
+      - name: is_carrier_delivery_sequence_valid
+
+  - name: int_customer_history
+    columns:
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+
+      - name: valid_from
+        data_tests:
+          - not_null
+
+      - name: zip_code_prefix
+      - name: city
+      - name: state
+      - name: valid_to
+      - name: is_current

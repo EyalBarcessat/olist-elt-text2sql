@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Secrets 
+.env
+.streamlit/secrets.toml
+
+# dbt, Airflow & Logs
+logs/
+target/
+dbt_packages/
+profiles.yml
+airflow.cfg
+
+
+# Power BI generated files
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+.vscode/
+
+.DS_Store
+Thumbs.db

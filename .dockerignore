@@ -1,0 +1,30 @@
+# Git and local development files
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python virtual environments and generated files
+**/.venv/
+**/__pycache__/
+
+
+# Secrets: keep these out of the Docker build context
+.env
+.env.*
+!.env.example
+/dbt_project/olist_project/profiles.yml
+
+# Source code and data are bind-mounted by Docker Compose at runtime,
+# so they do not need to be sent to the Docker image build.
+/airflow/dags/
+/airflow/logs/
+/airflow/plugins/
+/airflow/config/
+/scripts/
+
+# Generated dbt artifacts
+/dbt_project/olist_project/target/
+/dbt_project/olist_project/logs/
+/dbt_project/olist_project/dbt_packages/

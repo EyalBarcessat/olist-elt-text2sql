@@ -1,0 +1,36 @@
+table DIM_PRODUCTS
+	lineageTag: 17fdb756-b469-4c82-a1d0-c87df85b7bc0
+
+	column PRODUCT_ID
+		dataType: string
+		lineageTag: 558d9a5a-ca90-4510-ba3f-351a64fff16f
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY
+		dataType: string
+		lineageTag: 2ce5e445-ec33-4f9b-bdb2-4fe8acef95eb
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_PRODUCTS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("ez26586.eu-central-2.aws.snowflakecomputing.com","OLIST_WH",[Implementation="2.0"]),
+				    OLIST_DB_Database = Source{[Name="OLIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = OLIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_PRODUCTS_Table = GOLD_Schema{[Name="DIM_PRODUCTS",Kind="Table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        DIM_PRODUCTS_Table,
+				        {"PRODUCT_ID", "CATEGORY"}
+				    )
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

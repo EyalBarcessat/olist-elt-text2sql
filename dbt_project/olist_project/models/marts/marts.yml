@@ -1,0 +1,270 @@
+version: 2
+
+models:
+
+  - name: dim_date
+    description: Complete calendar date dimension.
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+      - name: calendar_date
+        data_tests:
+          - not_null
+          - unique
+      - name: year
+        data_tests:
+          - not_null
+      - name: quarter
+        data_tests:
+          - not_null
+      - name: month
+        data_tests:
+          - not_null
+      - name: day
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: Customer dimension with inferred Type 2 history.
+    columns:
+      - name: customer_key
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
+      - name: valid_to
+        data_tests:
+          - not_null
+      - name: is_current
+        data_tests:
+          - not_null
+
+  - name: dim_products
+    description: Product dimension containing product attributes and translated category information.
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_sellers
+    description: Seller dimension with postal-code geolocation enrichment.
+    columns:
+      - name: seller_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_order_flags
+    description: Junk dimension for unique order status and flag combinations.
+    columns:
+      - name: order_flag_key
+        data_tests:
+          - not_null
+          - unique
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Approved
+                  - Created
+                  - Canceled
+                  - Delivered
+                  - Invoiced
+                  - Processing
+                  - Shipped
+                  - Unavailable
+      - name: is_late
+        data_tests:
+          - not_null
+      - name: has_review
+        data_tests:
+          - not_null
+
+  - name: fact_order_process
+    description: Accumulating snapshot fact table with one row per order.
+    columns:
+#      - name: order_process_key
+#        data_tests:
+#          - not_null
+#          - unique
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: order_flag_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_order_flags')
+                field: order_flag_key
+      - name: purchased_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: approved_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_carrier_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_customer_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: estimated_delivery_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: review_created_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: review_answered_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+#      - name: review_id
+#        description: Identifier of the latest review selected for this order.
+      - name: review_score
+        description: Score from the latest review selected for this order.
+      - name: review_created_at
+        description: Creation timestamp of the latest review.
+      - name: review_answered_at
+        description: Answer timestamp of the latest review.
+
+  - name: fact_sales
+    description: Item-grain fact table with one row per order item.
+    columns:
+      - name: order_item_key
+        data_tests:
+          - not_null
+          - unique
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_order_process')
+                field: order_id
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: order_flag_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_order_flags')
+                field: order_flag_key
+      - name: purchased_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: price
+        data_tests:
+          - not_null
+      - name: freight_value
+        data_tests:
+          - not_null
+
+  - name: fact_payments
+    description: Payment fact table with one row per payment sequence per order.
+    columns:
+      - name: payment_key
+        data_tests:
+          - not_null
+          - unique
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_order_process')
+                field: order_id
+      - name: payment_sequential
+        data_tests:
+          - not_null
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: order_flag_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_order_flags')
+                field: order_flag_key
+      - name: purchased_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: payment_type
+      - name: payment_value
+        data_tests:
+          - not_null
+      - name: payment_installments
+        data_tests:
+          - not_null

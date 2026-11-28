@@ -1,0 +1,45 @@
+table DIM_ORDER_FLAGS
+	lineageTag: 49849e0a-f9a3-4b8a-82a0-b3211c6cce99
+
+	column ORDER_FLAG_KEY
+		dataType: string
+		lineageTag: bbd4251b-28d5-4c93-bc2d-0d121406f76f
+		summarizeBy: none
+		sourceColumn: ORDER_FLAG_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_STATUS
+		dataType: string
+		lineageTag: fa3374b0-92aa-4845-9d46-d53b14a5c948
+		summarizeBy: none
+		sourceColumn: ORDER_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column IS_LATE
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9ecfa038-12b4-49b0-9ff9-84a5fc9fcca5
+		summarizeBy: none
+		sourceColumn: IS_LATE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ORDER_FLAGS = m
+		mode: import
+		source =
+				let
+				    Source = Snowflake.Databases("ez26586.eu-central-2.aws.snowflakecomputing.com","OLIST_WH",[Implementation="2.0"]),
+				    OLIST_DB_Database = Source{[Name="OLIST_DB",Kind="Database"]}[Data],
+				    GOLD_Schema = OLIST_DB_Database{[Name="GOLD",Kind="Schema"]}[Data],
+				    DIM_ORDER_FLAGS_Table = GOLD_Schema{[Name="DIM_ORDER_FLAGS",Kind="Table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        DIM_ORDER_FLAGS_Table,
+				        {"ORDER_FLAG_KEY", "ORDER_STATUS", "IS_LATE"}
+				    )
+				in
+				    SelectedColumns
+
+	annotation PBI_ResultType = Table
+

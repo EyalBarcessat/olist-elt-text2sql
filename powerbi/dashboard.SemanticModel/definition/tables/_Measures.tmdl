@@ -1,0 +1,309 @@
+/// Visible home table for explicit report measures. Placeholder column is hidden.
+table _Measures
+	lineageTag: d7eb4e6d-bd63-432f-817f-750956c5f23e
+
+	/// Distinct orders at order grain; respects purchase-date, status, and customer filters.
+	measure Orders =
+			
+			VAR IsProductOrSellerFiltered =
+			    ISFILTERED ( DIM_PRODUCTS[CATEGORY] )
+			        || ISFILTERED ( DIM_SELLERS[STATE] )
+			
+			RETURN
+			    IF (
+			        IsProductOrSellerFiltered,
+			
+			        CALCULATE (
+			            COUNTROWS ( FACT_ORDER_PROCESS ),
+			            TREATAS (
+			                VALUES ( FACT_SALES[ORDER_ID] ),
+			                FACT_ORDER_PROCESS[ORDER_ID]
+			            )
+			        ),
+			
+			        COUNTROWS ( FACT_ORDER_PROCESS )
+			    )
+		formatString: #,0
+		displayFolder: Orders & Volume
+		lineageTag: 20ceb4f5-bbd1-4339-9e3f-bf6533f1e2d6
+
+	/// Order-grain sum of item price excluding freight; not profit.
+	measure 'Order Revenue' = COALESCE(SUM ( FACT_SALES[PRICE] ), 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales & Revenue
+		lineageTag: 52ebaf75-8a6a-4ff7-a107-09f994a8ea96
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Order-grain sum of payment values; separate from order revenue.
+	measure 'Freight Cost' = COALESCE(SUM(FACT_SALES[FREIGHT_VALUE]), 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales & Revenue
+		lineageTag: 038a9991-f9c0-4eb5-a731-f3a635c20584
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Order revenue divided by distinct order count.
+	measure 'Revenue per Order' = COALESCE(DIVIDE ( [Order Revenue], [Orders] ), 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Sales & Revenue
+		lineageTag: 96196d2f-3eea-46b8-a7b1-d2e51f2b0fb8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Item-grain price restricted to orders in the selected order-date/status/customer context.
+	measure 'Item Revenue' = COALESCE(SUM ( FACT_SALES[PRICE] ), 0)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Sales & Revenue
+		lineageTag: 625c2c35-4ea2-4df2-9dd1-7ea30cce21a6
+
+	/// Distinct payment records restricted to selected orders.
+	measure 'Payment Records' =
+			
+			VAR IsProductOrSellerFiltered =
+			    ISFILTERED ( DIM_PRODUCTS[CATEGORY] )
+			        || ISFILTERED ( DIM_SELLERS[STATE] )
+			
+			RETURN
+			    IF (
+			        IsProductOrSellerFiltered,
+			
+			        CALCULATE (
+			            COUNTA ( FACT_PAYMENTS[PAYMENT_KEY] ),
+			            TREATAS (
+			                VALUES ( FACT_SALES[ORDER_ID] ),
+			                FACT_PAYMENTS[ORDER_ID]
+			            )
+			        ),
+			
+			        COUNTA ( FACT_PAYMENTS[PAYMENT_KEY] )
+			    )
+		formatString: 0
+		displayFolder: Payments & Installments
+		lineageTag: ecfe7047-1b58-42b9-ab5a-b66d00addfcd
+
+	/// Logical customers with at least one order in the current selection, grouped by stable customer identity across Type 2 versions.
+	measure 'Customers with Orders' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] ),
+			        CALCULATE ( COUNTROWS ( FACT_ORDER_PROCESS ) ) > 0
+			    )
+			)
+		formatString: #,##0;(#,##0);-
+		displayFolder: Customers & Retention
+		lineageTag: 22f0f26e-c3a8-48df-9676-49f279bb9266
+
+	/// Logical customers with more than one distinct order in the current selection.
+	measure 'Repeat Customers' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] ),
+			        CALCULATE ( COUNTROWS ( FACT_ORDER_PROCESS ) ) > 1
+			    )
+			)
+		formatString: #,##0;(#,##0);-
+		displayFolder: Customers & Retention
+		lineageTag: 67fabf16-be58-4e37-a98e-742e3433ceac
+
+	/// Period repeat rate: customers with more than one selected-period order divided by customers with at least one.
+	measure 'Repeat Purchase Rate' = DIVIDE ( [Repeat Customers], [Customers with Orders] )
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Customers & Retention
+		lineageTag: f931fefd-d741-4c34-b91c-1169cff59088
+
+	/// Share of customers grouped into 1, 2, 3, or 4+ distinct orders in the selected period.
+	measure 'Customer Frequency Share' =
+			VAR MinOrders = SELECTEDVALUE ( DIM_REPEAT_FREQUENCY[MIN_ORDERS] )
+			VAR MaxOrders = SELECTEDVALUE ( DIM_REPEAT_FREQUENCY[MAX_ORDERS] )
+			VAR CustomerOrderCounts =
+			    ADDCOLUMNS (
+			        FILTER (
+			            VALUES ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] ),
+			            NOT ISBLANK ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] )
+			        ),
+			        "@OrderCount", CALCULATE ( DISTINCTCOUNT ( FACT_ORDER_PROCESS[ORDER_ID] ) )
+			    )
+			VAR CustomersInFrequency =
+			    COUNTROWS (
+			        FILTER (
+			            CustomerOrderCounts,
+			            [@OrderCount] >= MinOrders
+			                && [@OrderCount] <= MaxOrders
+			        )
+			    )
+			VAR TotalCustomers =
+			    CALCULATE (
+			        [Customers with Orders],
+			        REMOVEFILTERS ( DIM_REPEAT_FREQUENCY )
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( MinOrders ),
+			        BLANK (),
+			        DIVIDE ( CustomersInFrequency, TotalCustomers )
+			    )
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Customers & Retention
+		lineageTag: 4b045845-e00b-4af1-b239-5c7f845c44db
+
+	measure 'Delivered Orders' = ```
+			
+			VAR Result =
+			    CALCULATE (
+			        [Orders],
+			        DIM_ORDER_FLAGS[ORDER_STATUS] = "Delivered"
+			    )
+			RETURN 
+			    COALESCE ( Result, 0 )
+			```
+		formatString: #,0
+		displayFolder: Delivery & Logistics
+		lineageTag: e431919d-01b4-4235-a9ec-5254fc9deac1
+
+	/// Delivered orders whose source late flag is true.
+	measure 'Late Delivered Orders' =
+			
+			VAR Result =
+			    CALCULATE (
+			        [Delivered Orders],
+			        DIM_ORDER_FLAGS[IS_LATE] = TRUE ()
+			    )
+			RETURN
+			    COALESCE ( Result, 0 )
+		formatString: #,##0;(#,##0);-
+		displayFolder: Delivery & Logistics
+		lineageTag: 77aea228-875c-4f08-a173-28ed87d16c57
+
+	/// Delivered orders explicitly flagged not late and with a known estimate; missing-ETA deliveries are excluded from confirmed on-time count.
+	measure 'On-Time Delivered Orders' =
+			
+			VAR Result =
+			    CALCULATE (
+			        [Delivered Orders],
+			        DIM_ORDER_FLAGS[IS_LATE] = FALSE ()
+			    )
+			RETURN
+			    COALESCE ( Result, 0 )
+		formatString: #,##0;(#,##0);-
+		displayFolder: Delivery & Logistics
+		lineageTag: a589850f-8a12-44d0-97b5-eaf7435bfecd
+
+	/// Confirmed on-time delivered orders divided by all delivered orders.
+	measure 'On-Time Delivery Rate' = COALESCE(DIVIDE ( [On-Time Delivered Orders], [Delivered Orders] ), 0)
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Delivery & Logistics
+		lineageTag: b53089b2-f591-4d09-8265-adeaacaef77a
+
+	/// Late delivered orders divided by all delivered orders.
+	measure 'Late Delivery Rate' = DIVIDE ( [Late Delivered Orders], [Delivered Orders] )
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Delivery & Logistics
+		lineageTag: efcbacbc-113a-4da9-a4f6-73239fdea2a6
+
+	/// Average delivery duration for delivered orders with a nonblank duration.
+	measure 'Average Delivery Days' = AVERAGE ( FACT_ORDER_PROCESS[DELIVERY_DAYS] )
+		formatString: 0.0;(0.0);-
+		displayFolder: Delivery & Logistics
+		lineageTag: 1ca93288-e319-4e87-96d3-b4161bb216b3
+
+	/// Average score for nonblank latest review scores.
+	measure 'Average Review Score' = AVERAGE ( FACT_ORDER_PROCESS[REVIEW_SCORE] )
+		formatString: 0.0;(0.0);-
+		displayFolder: Reviews & Satisfaction
+		lineageTag: b2574947-76eb-46eb-b54c-7f96d5502140
+
+	/// Delivered orders by selected delivery-event date; DIM_DATE selection is event-date context, not purchase-cohort context.
+	measure 'Delivered Orders by Delivery Date' =
+			CALCULATE (
+			    [Delivered Orders],
+			    USERELATIONSHIP ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[DELIVERED_CUSTOMER_DATE_KEY] ),
+			    CROSSFILTER ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[PURCHASED_DATE_KEY], NONE )
+			)
+		formatString: #,##0;(#,##0);-
+		displayFolder: Time Intelligence
+		lineageTag: f0babe2d-8878-4473-8539-14a2708148eb
+
+	/// Confirmed on-time delivered orders by selected delivery-event date.
+	measure 'On-Time Delivered Orders by Delivery Date' =
+			CALCULATE (
+			    [On-Time Delivered Orders],
+			    USERELATIONSHIP ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[DELIVERED_CUSTOMER_DATE_KEY] ),
+			    CROSSFILTER ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[PURCHASED_DATE_KEY], NONE )
+			)
+		formatString: #,##0;(#,##0);-
+		displayFolder: Time Intelligence
+		lineageTag: 2b74e461-6acd-4f4e-9da1-91cc27267cd9
+
+	/// Confirmed on-time rate for orders delivered on the current disconnected delivery-date axis.
+	measure 'On-Time Delivery Rate by Delivery Date' =
+			DIVIDE (
+			    [On-Time Delivered Orders by Delivery Date],
+			    [Delivered Orders by Delivery Date]
+			)
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Time Intelligence
+		lineageTag: ebb1d4c6-cb79-4b3b-9ea7-59b348280882
+
+	/// Average latest review score by selected review-created event date.
+	measure 'Average Review Score by Created Date' =
+			CALCULATE (
+			    [Average Review Score],
+			    USERELATIONSHIP ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[REVIEW_CREATED_DATE_KEY] ),
+			    CROSSFILTER ( DIM_DATE[DATE_KEY], FACT_ORDER_PROCESS[PURCHASED_DATE_KEY], NONE )
+			)
+		formatString: 0.0;(0.0);-
+		displayFolder: Time Intelligence
+		lineageTag: 4d0906a7-001e-44b2-8962-9994194a2805
+
+	measure Customers = ```
+			
+			VAR IsProductOrSellerFiltered =
+			    ISFILTERED ( DIM_PRODUCTS[CATEGORY] )
+			        || ISFILTERED ( DIM_SELLERS[STATE] )
+			
+			VAR Result = 
+			    IF (
+			        IsProductOrSellerFiltered,
+			
+			        CALCULATE (
+			            DISTINCTCOUNT ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] ),
+			            TREATAS (
+			                CALCULATETABLE (
+			                    VALUES ( FACT_ORDER_PROCESS[CUSTOMER_KEY] ),
+			                    TREATAS (
+			                        VALUES ( FACT_SALES[ORDER_ID] ),
+			                        FACT_ORDER_PROCESS[ORDER_ID]
+			                    )
+			                ),
+			                DIM_CUSTOMERS[CUSTOMER_KEY]
+			            )
+			        ),
+			
+			        CALCULATE (
+			            DISTINCTCOUNT ( DIM_CUSTOMERS[CUSTOMER_UNIQUE_ID] ),
+			            TREATAS (
+			                VALUES ( FACT_ORDER_PROCESS[CUSTOMER_KEY] ),
+			                DIM_CUSTOMERS[CUSTOMER_KEY]
+			            )
+			        )
+			    )
+			
+			RETURN
+			    COALESCE ( Result, 0 )
+			```
+		formatString: #,0
+		displayFolder: Customers & Retention
+		lineageTag: 1c81c899-0ec9-4ec1-aef8-83e218512431
+
+	column Placeholder
+		isHidden
+		lineageTag: e749daf2-6777-44f0-8d5d-25ef378e9fb0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", 1 )
+

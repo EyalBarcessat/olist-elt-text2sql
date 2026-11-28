@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "group_slicer_order_status",
+  "position": {
+    "x": 855.11111111111109,
+    "y": 104.88888888888889,
+    "z": 21000,
+    "height": 130.08888888888896,
+    "width": 531.55555555555543,
+    "tabOrder": 16000
+  },
+  "visualGroup": {
+    "displayName": "Group-Slicer-Order-Status",
+    "groupMode": "ScaleMode"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "Icon-Purchase-Date",
+  "position": {
+    "x": 8,
+    "y": 4.4444444444444429,
+    "z": 1000,
+    "height": 44.444444444444443,
+    "width": 592,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontFamily": "Segoe MDL2 Assets",
+                      "fontSize": "20.9pt",
+                      "color": "#000000"
+                    }
+                  },
+                  {
+                    "value": " Date range",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "18.7pt",
+                      "color": "#000000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "group_slicer_purchase_date"
+}

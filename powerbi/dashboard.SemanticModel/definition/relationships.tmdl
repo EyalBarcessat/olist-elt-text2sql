@@ -1,0 +1,59 @@
+relationship 8905d892-1e84-44c2-acba-8626844c4048
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_DATE.CALENDAR_DATE
+	toColumn: LocalDateTable_21edb36e-a990-4666-8217-24b41c1ba1b7.Date
+
+relationship AutoDetected_b3d51c48-be5f-4532-a307-972079028a0e
+	fromColumn: FACT_PAYMENTS.CUSTOMER_KEY
+	toColumn: DIM_CUSTOMERS.CUSTOMER_KEY
+
+relationship AutoDetected_70a18146-02be-48b9-9127-ba5cfc14941a
+	fromColumn: FACT_SALES.CUSTOMER_KEY
+	toColumn: DIM_CUSTOMERS.CUSTOMER_KEY
+
+relationship AutoDetected_6110b4da-2c33-4bc6-9701-a6504e6d191a
+	fromColumn: FACT_ORDER_PROCESS.CUSTOMER_KEY
+	toColumn: DIM_CUSTOMERS.CUSTOMER_KEY
+
+relationship AutoDetected_4f25a1fe-c90e-44b6-8e2d-f9b185739189
+	fromColumn: FACT_PAYMENTS.ORDER_FLAG_KEY
+	toColumn: DIM_ORDER_FLAGS.ORDER_FLAG_KEY
+
+relationship AutoDetected_a87235a3-8713-4159-a32f-41b56c2a7f41
+	fromColumn: FACT_SALES.ORDER_FLAG_KEY
+	toColumn: DIM_ORDER_FLAGS.ORDER_FLAG_KEY
+
+relationship AutoDetected_476755bd-eb4a-4f30-b6b9-09388e7782a1
+	fromColumn: FACT_ORDER_PROCESS.ORDER_FLAG_KEY
+	toColumn: DIM_ORDER_FLAGS.ORDER_FLAG_KEY
+
+relationship AutoDetected_012ede3b-db4c-4899-a9cb-85405b5a4dc7
+	fromColumn: FACT_SALES.PRODUCT_ID
+	toColumn: DIM_PRODUCTS.PRODUCT_ID
+
+relationship AutoDetected_1c558b08-2ef9-4718-9867-7647c03717f8
+	fromColumn: FACT_SALES.SELLER_ID
+	toColumn: DIM_SELLERS.SELLER_ID
+
+relationship 4bcd00f4-cb3f-efda-8252-a99242a0c790
+	fromColumn: FACT_PAYMENTS.PURCHASED_DATE_KEY
+	toColumn: DIM_DATE.DATE_KEY
+
+relationship d7550aaa-24a1-123b-16d0-ca4a295b37d6
+	isActive: false
+	fromColumn: FACT_ORDER_PROCESS.DELIVERED_CUSTOMER_DATE_KEY
+	toColumn: DIM_DATE.DATE_KEY
+
+relationship 0e3c86af-c9e1-61ba-fac0-6f347c3f8c8d
+	fromColumn: FACT_ORDER_PROCESS.PURCHASED_DATE_KEY
+	toColumn: DIM_DATE.DATE_KEY
+
+relationship ad1d5d43-773a-3f03-7553-a439318e6324
+	isActive: false
+	fromColumn: FACT_ORDER_PROCESS.REVIEW_CREATED_DATE_KEY
+	toColumn: DIM_DATE.DATE_KEY
+
+relationship 5a072de0-0f5e-c69b-7166-0565a166fedc
+	fromColumn: FACT_SALES.PURCHASED_DATE_KEY
+	toColumn: DIM_DATE.DATE_KEY
+

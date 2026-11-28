@@ -1,0 +1,57 @@
+/// Disconnected display buckets for the number of orders per logical customer in the selected report period.
+table DIM_REPEAT_FREQUENCY
+	lineageTag: 95a16cda-d780-4b8a-8b21-8e473b84dbba
+
+	column FREQUENCY
+		lineageTag: d50da2c8-bf14-4361-8dfb-043ce7c44135
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FREQUENCY]
+		sortByColumn: SORT_ORDER
+
+	column MIN_ORDERS
+		isHidden
+		formatString: 0
+		lineageTag: af4c5860-2581-4d10-a1dc-af4731292a8d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MIN_ORDERS]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAX_ORDERS
+		isHidden
+		formatString: 0
+		lineageTag: 930e3f40-68ac-43c3-ad97-b5120276cf3c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MAX_ORDERS]
+
+		annotation SummarizationSetBy = Automatic
+
+	column SORT_ORDER
+		isHidden
+		formatString: 0
+		lineageTag: c77cd7bb-cf1d-477d-965b-0c56924c3053
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [SORT_ORDER]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_REPEAT_FREQUENCY = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "FREQUENCY", STRING,
+				    "MIN_ORDERS", INTEGER,
+				    "MAX_ORDERS", INTEGER,
+				    "SORT_ORDER", INTEGER,
+				    {
+				        { "1 purchase", 1, 1, 1 },
+				        { "2 purchases", 2, 2, 2 },
+				        { "3 purchases", 3, 3, 3 },
+				        { "4+ purchases", 4, 2147483647, 4 }
+				    }
+				)
+

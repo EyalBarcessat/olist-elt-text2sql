@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "group_slicer_customer_state",
+  "position": {
+    "x": 1889.7777777777776,
+    "y": 115.55555555555556,
+    "z": 15000,
+    "height": 134.44444444444446,
+    "width": 615.11111111111109,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "Group-Slicer-Customer-State",
+    "groupMode": "ScaleMode"
+  }
+}

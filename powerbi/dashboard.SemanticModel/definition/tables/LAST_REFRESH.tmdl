@@ -1,0 +1,27 @@
+table LAST_REFRESH
+	lineageTag: 94014fc9-54d1-4322-b2d2-1596d849e5ca
+
+	column refresh_date
+		dataType: dateTime
+		formatString: "Last refreshed:" HH:mm | dd MMM yyyy
+		lineageTag: be9e384a-7dbd-4081-8f7d-5de8e8b4093c
+		summarizeBy: none
+		sourceColumn: refresh_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition LAST_REFRESH = m
+		mode: import
+		source =
+				let
+				    Source = DateTime.LocalNow(),
+				  #"Converted to table" = #table(1, {{Source}}),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Converted to table", {{"Column1", type datetime}}),
+				  #"Renamed columns" = Table.RenameColumns(#"Changed column type", {{"Column1", "refresh_date"}})
+				in
+				    #"Renamed columns"
+
+	annotation PBI_ResultType = Table
+
