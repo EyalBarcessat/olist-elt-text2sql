@@ -213,8 +213,8 @@ These steps assume PowerShell, Docker Compose, a Snowflake account, and (for loc
 ### 1. Clone and configure local settings
 
 ```powershell
-git clone https://github.com/EyalBarcessat/de-pipeline-text2sql.git
-Set-Location de-pipeline-text2sql
+git clone https://github.com/EyalBarcessat/olist-elt-text2sql.git
+Set-Location olist-elt-text2sql
 Copy-Item .env.example .env
 Copy-Item .\dbt_project\olist_project\profiles_example.yml .\dbt_project\olist_project\profiles.yml
 ```
